@@ -35,7 +35,7 @@ extension NetworkingTargetType {
     var requestHeaders: [String: String]? {
         [
             "Content-Type": "application/json",
-            "x-api-key": "YOUR-API-KEY" // TODO: Replace with your actual API key.
+            "x-api-key": "live_5BAsxGkPsgz3XgGQ73S0m0GZeNOPJwKmmYlm3GnUphHXASOYuEVRDwu5ksOcOQuL"
         ]
     }
 
