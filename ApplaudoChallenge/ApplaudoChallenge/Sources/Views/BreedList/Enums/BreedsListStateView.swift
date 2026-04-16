@@ -9,6 +9,7 @@ import Foundation
 import NetworkLayer
 
 enum BreedsListStateView {
+    case didAppear
     case loading
     case error(error: String)
     case empty
@@ -18,7 +19,7 @@ enum BreedsListStateView {
 extension BreedsListStateView: Equatable {
     static func == (lhs: BreedsListStateView, rhs: BreedsListStateView) -> Bool {
         switch (lhs, rhs) {
-        case (.loading, .loading), (.error, .error), (.empty, .empty):
+        case (.didAppear, .didAppear), (.loading, .loading), (.error, .error), (.empty, .empty):
             return true
         case (.loaded(let breedsList), .loaded(let otherBreedsList)):
             return breedsList == otherBreedsList

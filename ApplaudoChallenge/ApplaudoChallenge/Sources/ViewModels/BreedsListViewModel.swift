@@ -14,7 +14,7 @@ class BreedsListViewModel: ObservableObject {
     var cancellables = Set<AnyCancellable>()
     var breedsList: [Breed] = []
     
-    @Published var state: BreedsListStateView = .loaded(breedsList: [])
+    @Published var state: BreedsListStateView = .didAppear
     
     init(dataService: BreedsListServiceProtocol) {
         self.dataService = dataService
@@ -23,6 +23,8 @@ class BreedsListViewModel: ObservableObject {
     func fetchCats() {
         guard state != .loading else { return }
         
+        state = .loading
+        
         dataService
             .fetchBreedsList()
             .sink { error in
@@ -30,7 +32,11 @@ class BreedsListViewModel: ObservableObject {
                 case .failure(let error):
                     self.state = .error(error: error.localizedDescription)
                 case .finished:
-                    self.state = .loaded(breedsList: self.breedsList)
+                    if self.breedsList.isEmpty {
+                        self.state = .empty
+                    } else {
+                        self.state = .loaded(breedsList: self.breedsList)
+                    }
                 }
             } receiveValue: { newList in
                 self.breedsList = newList

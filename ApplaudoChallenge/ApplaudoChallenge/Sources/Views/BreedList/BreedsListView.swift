@@ -15,6 +15,13 @@ struct BreedsListView: View {
     
     var body: some View {
         buildBody()
+            .animation(.easeInOut, value: viewModel.state)
+            .transition(.opacity)
+            .onAppear {
+                if viewModel.state == .empty || viewModel.state ==  .didAppear {
+                    viewModel.fetchCats()
+                }
+            }
     }
     
     @ViewBuilder
@@ -24,7 +31,7 @@ struct BreedsListView: View {
             ProgressView()
                 .progressViewStyle(.circular)
                 .padding()
-        case .empty:
+        case .empty, .didAppear:
             buildEmptyStateView()
         case .error(let error):
             buildErrorStateView(with: error)
@@ -63,26 +70,24 @@ struct BreedsListView: View {
     func buildScrollView(from breedsList: [Breed]) -> some View {
         ScrollView(.vertical, showsIndicators: false) {
             LazyVStack(spacing: AppTheme.Spacing.md) {
-                ForEach(breedsList, id: \.id) { breed in
-                    buildNavigationLink(from: breed)
+                ForEach(breedsList.enumerated(), id: \.offset) { index, breed in
+                    buildNavigationLink(from: breed, in: index)
                 }
             }
-        }.onAppear {
-            viewModel.fetchCats()
         }.refreshable {
             viewModel.fetchCats()
         }
     }
     
     @ViewBuilder
-    func buildNavigationLink(from breed: Breed) -> some View {
+    func buildNavigationLink(from breed: Breed, in index: Int) -> some View {
         NavigationLink {
-            CatDetailView()
+            BreedDetailView(breed: breed)
         } label: {
             AppCard(
                 title: breed.name,
                 subtitle: String(breed.description.prefix(while: { $0 != "." })),
-                imageSystemName: "cat"
+                imageSystemName: index%2 == 0 ? "cat" : "cat.fill"
             )
             .multilineTextAlignment(.leading)
         }
