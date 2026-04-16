@@ -1,21 +1,35 @@
 import SwiftUI
 
-public struct ContentView: View {
-    public init() {}
+enum AppTab {
+    case breeds, addCat
+}
 
+private struct SelectedTabKey: EnvironmentKey {
+    static let defaultValue: Binding<AppTab> = .constant(.breeds)
+}
+
+extension EnvironmentValues {
+    var selectedTab: Binding<AppTab> {
+        get { self[SelectedTabKey.self] }
+        set { self[SelectedTabKey.self] = newValue }
+    }
+}
+
+public struct MainView: View {
+    @StateObject var coordinator = MainCoordinator()
+    @State var selectedTab: AppTab = .breeds
+    
     public var body: some View {
-        TabView {
-            // MARK: - Tab 1: Cat List
-            // TODO: Replace placeholder with your CatListView
+        TabView(selection: $selectedTab) {
             NavigationStack {
-                Text("Cat List")
-                    .font(AppTheme.Fonts.title)
-                    .foregroundColor(AppTheme.Colors.textPrimary)
+                coordinator
+                    .buildCatListView()
                     .navigationTitle("Cats")
             }
             .tabItem {
                 Label("Cats", systemImage: "cat")
             }
+            .tag(AppTab.breeds)
 
             // MARK: - Tab 2: Add Cat
             // TODO: Replace placeholder with your AddCatStepperView
@@ -27,12 +41,13 @@ public struct ContentView: View {
             }
             .tabItem {
                 Label("Add Cat", systemImage: "plus.circle")
-            }
+            }.tag(AppTab.addCat)
         }
+        .environment(\.selectedTab, $selectedTab)
         .tint(AppTheme.Colors.primary)
     }
 }
 
 #Preview {
-    ContentView()
+    MainView()
 }

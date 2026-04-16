@@ -42,3 +42,9 @@ public struct Breed: Decodable {
         )
     }
 }
+
+extension Breed: Equatable {
+    public static func == (lhs: Breed, rhs: Breed) -> Bool {
+        lhs.id == rhs.id
+    }
+}
