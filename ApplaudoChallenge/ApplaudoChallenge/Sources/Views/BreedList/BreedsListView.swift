@@ -8,10 +8,12 @@
 import SwiftUI
 import NetworkLayer
 import Combine
+import LocalDataLayer
 
 struct BreedsListView: View {
     @StateObject var viewModel: BreedsListViewModel
     @Environment(\.selectedTab) var selectedTab
+    @Environment(\.shouldReload) var shouldReload
     
     var body: some View {
         buildBody()
@@ -20,6 +22,11 @@ struct BreedsListView: View {
             .onAppear {
                 if viewModel.state == .empty || viewModel.state ==  .didAppear {
                     viewModel.fetchCats()
+                }
+            }.onChange(of: shouldReload.wrappedValue) { (_, newValue) in
+                if newValue {
+                    viewModel.fetchCats()
+                    shouldReload.wrappedValue = false
                 }
             }
     }
@@ -96,7 +103,8 @@ struct BreedsListView: View {
 
 #Preview {
     let viewModel = BreedsListViewModel(
-        dataService: MockBreedListService()
+        dataService: MockBreedListService(),
+        localStoreService: MockFetchAllLocalDataStore()
     )
     
     BreedsListView(
@@ -108,6 +116,13 @@ struct MockBreedListService: BreedsListServiceProtocol {
     func fetchBreedsList() -> AnyPublisher<[Breed], NetworkError> {
         return Just([Breed.mock])
             .setFailureType(to: NetworkError.self)
+            .eraseToAnyPublisher()
+    }
+}
+
+struct MockFetchAllLocalDataStore: FetchAllCatsServiceProtocol {
+    func fetchAllBreeds() -> AnyPublisher<[Breed], Never> {
+        return Just([Breed.mock])
             .eraseToAnyPublisher()
     }
 }

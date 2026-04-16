@@ -1,29 +1,22 @@
+//
+//  BaseSection.swift
+//  ApplaudoChallenge
+//
+//  Created by Sergio Acosta on 15/04/26.
+//
+
 import SwiftUI
-
-enum AppTab {
-    case breeds, addCat
-}
-
-private struct SelectedTabKey: EnvironmentKey {
-    static let defaultValue: Binding<AppTab> = .constant(.breeds)
-}
-
-extension EnvironmentValues {
-    var selectedTab: Binding<AppTab> {
-        get { self[SelectedTabKey.self] }
-        set { self[SelectedTabKey.self] = newValue }
-    }
-}
 
 public struct MainView: View {
     @StateObject var coordinator = MainCoordinator()
     @State var selectedTab: AppTab = .breeds
+    @State var shouldReload: Bool = false
     
     public var body: some View {
         TabView(selection: $selectedTab) {
             NavigationStack {
                 coordinator
-                    .buildCatListView()
+                    .buildBreedsListView()
                     .navigationTitle("Cats")
             }
             .tabItem {
@@ -34,9 +27,7 @@ public struct MainView: View {
             // MARK: - Tab 2: Add Cat
             // TODO: Replace placeholder with your AddCatStepperView
             NavigationStack {
-                Text("Add New Cat")
-                    .font(AppTheme.Fonts.title)
-                    .foregroundColor(AppTheme.Colors.textPrimary)
+                coordinator.buildAddCatView()
                     .navigationTitle("Add Cat")
             }
             .tabItem {
@@ -44,6 +35,7 @@ public struct MainView: View {
             }.tag(AppTab.addCat)
         }
         .environment(\.selectedTab, $selectedTab)
+        .environment(\.shouldReload, $shouldReload)
         .tint(AppTheme.Colors.primary)
     }
 }

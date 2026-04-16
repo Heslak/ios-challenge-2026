@@ -16,6 +16,6 @@ struct BreedsListService: BreedsListServiceProtocol {
         return networkRequester.execute(
             request: request,
             using: decoder
-        )
+        ).eraseToAnyPublisher()
     }
 }

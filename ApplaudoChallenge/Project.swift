@@ -22,6 +22,7 @@ let project = Project(
             ],
             dependencies: [
                 .target(name: "NetworkLayer"),
+                .target(name: "LocalDataLayer"),
             ]
         ),
         .target(
@@ -58,6 +59,30 @@ let project = Project(
                 "modules/NetworkLayer/NetworkLayerTest",
             ],
             dependencies: [.target(name: "NetworkLayer")]
+        ),
+        .target(
+            name: "LocalDataLayer",
+            destinations: .iOS,
+            product: .staticFramework,
+            bundleId: "dev.tuist.LocalDataLayer",
+            infoPlist: .default,
+            buildableFolders: [
+                "modules/LocalDataLayer/Sources",
+            ],
+            dependencies: [
+                .target(name: "NetworkLayer"),
+            ]
+        ),
+        .target(
+            name: "LocalDataLayerTests",
+            destinations: .iOS,
+            product: .unitTests,
+            bundleId: "dev.tuist.LocalDataLayerTests",
+            infoPlist: .default,
+            buildableFolders: [
+                "modules/LocalDataLayer/LocalDataLayerTest",
+            ],
+            dependencies: [.target(name: "LocalDataLayer")]
         ),
     ]
 )

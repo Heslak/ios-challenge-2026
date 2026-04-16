@@ -8,8 +8,14 @@
 import SwiftUI
 import NetworkLayer
 
-struct BreedDetailView: View {
+struct BreedDetailView<Content: View>: View {
     let breed: Breed
+    let content: Content
+    
+    init(breed: Breed, @ViewBuilder content: () -> Content) {
+        self.breed = breed
+        self.content = content()
+    }
     
     var body: some View {
         buildBody()
@@ -17,7 +23,7 @@ struct BreedDetailView: View {
     
     @ViewBuilder
     private func buildBody() -> some View {
-        ScrollView {
+        ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: AppTheme.Spacing.lg) {
                 buildHeaderSection()
                 
@@ -30,6 +36,8 @@ struct BreedDetailView: View {
                 }
                 .padding(.horizontal, AppTheme.Spacing.lg)
             }
+            
+            content
         }
         .ignoresSafeArea(edges: .top)
     }
@@ -68,6 +76,13 @@ struct BreedDetailView: View {
             intelligence: breed.intelligence,
             adaptability: breed.adaptability
         )
+    }
+}
+
+extension BreedDetailView where Content == EmptyView {
+    init (breed: Breed) {
+        self.breed = breed
+        self.content = EmptyView()
     }
 }
 

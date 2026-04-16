@@ -1,8 +1,16 @@
-public struct CatImage: Decodable {
+public struct CatImage: Codable {
     public let id: String
     public let url: String
     public let width: Int
     public let height: Int
+    
+    public init(id: String, url: String, width: Int, height: Int) {
+        self.id = id
+        self.url = url
+        self.width = width
+        self.height = height
+    }
+    
     public static var mock: CatImage {
         return CatImage(
             id: "xnzzM6MBI",
@@ -13,7 +21,7 @@ public struct CatImage: Decodable {
     }
 }
 
-public struct Breed: Decodable {
+public struct Breed: Codable {
     public let id: String
     public let name: String
     public let origin: String
@@ -23,8 +31,31 @@ public struct Breed: Decodable {
     public let affectionLevel: Int
     public let intelligence: Int
     public let adaptability: Int
-    public let wikipediaUrl: String?
     public let image: CatImage?
+    
+    public init(
+        id: String,
+        name: String,
+        origin: String,
+        temperament: String,
+        description: String,
+        lifeSpan: String,
+        affectionLevel: Int,
+        intelligence: Int,
+        adaptability: Int,
+        image: CatImage?
+    ) {
+        self.id = id
+        self.name = name
+        self.origin = origin
+        self.temperament = temperament
+        self.description = description
+        self.lifeSpan = lifeSpan
+        self.affectionLevel = affectionLevel
+        self.intelligence = intelligence
+        self.adaptability = adaptability
+        self.image = image
+    }
     
     public static var mock: Breed {
         return Breed(
@@ -37,7 +68,6 @@ public struct Breed: Decodable {
             affectionLevel: 5,
             intelligence: 5,
             adaptability: 5,
-            wikipediaUrl: "https://en.wikipedia.org/wiki/Abyssinian_(cat)",
             image: CatImage.mock
         )
     }

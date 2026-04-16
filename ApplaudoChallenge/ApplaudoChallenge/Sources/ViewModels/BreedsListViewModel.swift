@@ -8,39 +8,58 @@
 import SwiftUI
 import Combine
 import NetworkLayer
+import LocalDataLayer
 
 class BreedsListViewModel: ObservableObject {
     let dataService: BreedsListServiceProtocol
+    let localStoreService: FetchAllCatsServiceProtocol
     var cancellables = Set<AnyCancellable>()
     var breedsList: [Breed] = []
     
     @Published var state: BreedsListStateView = .didAppear
     
-    init(dataService: BreedsListServiceProtocol) {
+    init(
+        dataService: BreedsListServiceProtocol,
+        localStoreService: FetchAllCatsServiceProtocol
+    ) {
         self.dataService = dataService
+        self.localStoreService = localStoreService
     }
     
     func fetchCats() {
         guard state != .loading else { return }
         
-        state = .loading
+        withAnimation {
+            state = .loading
+        }
         
-        dataService
-            .fetchBreedsList()
-            .sink { error in
-                switch error {
+        let localPublisher = localStoreService
+            .fetchAllBreeds()
+            .setFailureType(to: NetworkError.self)
+        
+        let remotePublisher = dataService.fetchBreedsList()
+        
+        Publishers.Zip(localPublisher, remotePublisher)
+            .sink(receiveCompletion: { completion in
+                switch completion {
                 case .failure(let error):
-                    self.state = .error(error: error.localizedDescription)
+                    withAnimation {
+                        self.state = .error(error: error.localizedDescription)
+                    }
                 case .finished:
                     if self.breedsList.isEmpty {
-                        self.state = .empty
+                        withAnimation {
+                            self.state = .empty
+                        }
                     } else {
-                        self.state = .loaded(breedsList: self.breedsList)
+                        withAnimation {
+                            self.state = .loaded(breedsList: self.breedsList)
+                        }
                     }
                 }
-            } receiveValue: { newList in
-                self.breedsList = newList
-            }
+            }, receiveValue: { result1, result2 in
+                self.breedsList = result1 + result2
+            })
             .store(in: &cancellables)
     }
 }

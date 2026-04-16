@@ -35,13 +35,13 @@ struct StatsSection: View {
             ProgressBarRow(
                 label: "Intelligence",
                 value: intelligence,
-                color: AppTheme.Colors.success
+                color: AppTheme.Colors.primary
             )
             
             ProgressBarRow(
                 label: "Adaptability",
-                value:  adaptability,
-                color: AppTheme.Colors.textSecondary
+                value: adaptability,
+                color: AppTheme.Colors.primary
             )
         }
         .padding(AppTheme.Spacing.md)

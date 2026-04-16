@@ -15,9 +15,8 @@ struct ProgressBarRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
             HStack {
-                
                 Text(label)
-                    .font(AppTheme.Fonts.body)
+                    .font(AppTheme.Fonts.caption)
                     .foregroundColor(AppTheme.Colors.secondary)
                 
                 Spacer()

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import LocalDataLayer
 
 class ApplaudoChallengeAppCoordinator: ObservableObject {
     @ViewBuilder
